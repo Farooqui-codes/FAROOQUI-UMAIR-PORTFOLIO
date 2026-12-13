@@ -242,7 +242,7 @@ Available commands:
 1. <span class="accent-text font-bold">PROBLEM-X</span> (Full-Stack) -> <a href="https://problem-x.onrender.com/" target="_blank" style="color: #10b981;">https://problem-x.onrender.com/</a>
    Civic grievance management platform for citizens & city departments.
 2. <span class="accent-text font-bold">TrendVibe Store</span> (Frontend) -> <a href="https://ecommers-webpage-6stn.vercel.app/" target="_blank" style="color: #10b981;">Vercel Live</a>
-3. <span class="accent-text font-bold">NexGen Digital</span> (Agency UI) -> <a href="https://699322da7eda1562441cf74d--kaleidoscopic-paprenjak-a472e9.netlify.app/" target="_blank" style="color: #10b981;">Netlify Live</a>
+3. <span class="accent-text font-bold">Royal Wedding</span> (Digital Invite) -> <a href="https://weding-invitations.fmdumair07.workers.dev/" target="_blank" style="color: #10b981;">Cloudflare Live</a>
 4. <span class="accent-text font-bold">ShopPulse</span> (Full-Stack) -> In Development
       `;
       break;
@@ -445,12 +445,12 @@ const COMMANDS = [
     action: () => { closeCmdPalette(); window.open("https://ecommers-webpage-6stn.vercel.app/", "_blank"); }
   },
   {
-    id: "demo-nexgen",
-    title: "Live Demo: NexGen Digital",
-    desc: "Agency showcase website deployed on Netlify",
+    id: "demo-wedding",
+    title: "Live Demo: Royal Wedding Invitation",
+    desc: "Interactive digital wedding invite deployed on Cloudflare Workers",
     icon: "fa-solid fa-arrow-up-right-from-square",
     category: "Projects",
-    action: () => { closeCmdPalette(); window.open("https://699322da7eda1562441cf74d--kaleidoscopic-paprenjak-a472e9.netlify.app/", "_blank"); }
+    action: () => { closeCmdPalette(); window.open("https://weding-invitations.fmdumair07.workers.dev/", "_blank"); }
   },
   {
     id: "nav-home",
@@ -487,7 +487,7 @@ const COMMANDS = [
   {
     id: "nav-projects",
     title: "Go to: Featured Projects",
-    desc: "PROBLEM-X, TrendVibe, NexGen & ShopPulse",
+    desc: "PROBLEM-X, TrendVibe, Royal Wedding & ShopPulse",
     icon: "fa-solid fa-layer-group",
     category: "Navigation",
     action: () => { closeCmdPalette(); scrollToSection("projects"); }
@@ -669,10 +669,10 @@ async function loadGitHubData() {
       updated_at: new Date(Date.now() - 86400000 * 3).toISOString()
     },
     {
-      name: "agency-showcase-landing",
-      description: "NexGen Digital agency portfolio landing page built with modern semantic HTML5, CSS Grid, animations & Netlify deployment.",
+      name: "royal-wedding-invitation",
+      description: "Interactive royal digital wedding invitation with animated gate reveal, live countdown, calendar sync & WhatsApp RSVP on Cloudflare Workers.",
       html_url: "https://github.com/Farooqui-codes",
-      language: "CSS",
+      language: "JavaScript",
       stargazers_count: 2,
       forks_count: 0,
       updated_at: new Date(Date.now() - 86400000 * 7).toISOString()
