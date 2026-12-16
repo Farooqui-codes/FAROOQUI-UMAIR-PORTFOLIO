@@ -1,8 +1,8 @@
 {
   "name": "Umair Farooqui | Web Developer Portfolio",
   "short_name": "Farooqui.dev",
-  "description": "Portfolio of Umair Farooqui - Full-Stack & Frontend Web Developer. Creator of PROBLEM-X.",
-  "start_url": "./index.html",
+  "description": "Portfolio of Umair Farooqui - Web Developer in Mumbai, India. Creator of PROBLEM-X.",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#07071c",
   "theme_color": "#aa6be4",

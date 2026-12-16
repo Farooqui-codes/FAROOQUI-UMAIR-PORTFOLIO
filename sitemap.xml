@@ -2,13 +2,33 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://farooqui-codes.github.io/FAROOQUI-UMAIR-PORTFOLIO/</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://farooqui-dev.fmdumair07.workers.dev/</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://farooqui-codes.github.io/FAROOQUI-UMAIR-PORTFOLIO/problem-x.png</image:loc>
-      <image:title>Umair Farooqui - Web Developer Portfolio</image:title>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/profile.jpg</image:loc>
+      <image:title>Umair Farooqui - Web Developer in Mumbai, India</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/bg1.png</image:loc>
+      <image:title>Umair Farooqui Portfolio Hero Portrait</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/problem-x.png</image:loc>
+      <image:title>PROBLEM-X - Smart City Civic Grievance Management</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/pro-2.png</image:loc>
+      <image:title>TrendVibe - Modern E-Commerce Online Storefront</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/pro-1.png</image:loc>
+      <image:title>Royal Wedding - Interactive Digital Invitation</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/pro-3.png</image:loc>
+      <image:title>ShopPulse - Backend Integrated Store</image:title>
     </image:image>
   </url>
 </urlset>
