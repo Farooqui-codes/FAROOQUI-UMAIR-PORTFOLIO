@@ -19,10 +19,21 @@ function getAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) audioCtx = new AudioContextClass();
   }
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume();
-  }
   return audioCtx;
+}
+
+/** Run an audio synthesis callback once the AudioContext is active. */
+function withAudioContext(fn) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      ctx.resume().then(() => fn(ctx)).catch(() => {});
+    } else {
+      fn(ctx);
+    }
+  } catch (e) {}
 }
 
 function toggleSound() {
@@ -30,7 +41,7 @@ function toggleSound() {
   localStorage.setItem("portfolio_sound", soundEnabled ? "true" : "false");
   updateSoundIcons();
   if (soundEnabled) {
-    playSuccessSound();
+    playSwitchSound();
     showToast("Sound effects enabled 🔊");
   } else {
     showToast("Sound effects muted 🔇");
@@ -55,10 +66,7 @@ function updateSoundIcons() {
 }
 
 function playClickSound() {
-  if (!soundEnabled) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  withAudioContext((ctx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
@@ -70,14 +78,11 @@ function playClickSound() {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.045);
-  } catch (e) {}
+  });
 }
 
 function playSuccessSound() {
-  if (!soundEnabled) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  withAudioContext((ctx) => {
     const now = ctx.currentTime;
     [523.25, 659.25, 783.99].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -91,33 +96,27 @@ function playSuccessSound() {
       osc.start(now + i * 0.06);
       osc.stop(now + i * 0.06 + 0.19);
     });
-  } catch (e) {}
+  });
 }
 
 function playSwitchSound() {
-  if (!soundEnabled) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  withAudioContext((ctx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(320, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(640, ctx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
     gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.08);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.09);
-  } catch (e) {}
+  });
 }
 
 function playTerminalBeep() {
-  if (!soundEnabled) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  withAudioContext((ctx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "square";
@@ -128,7 +127,7 @@ function playTerminalBeep() {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.055);
-  } catch (e) {}
+  });
 }
 
 // 1. THEME TOGGLE FUNCTION
@@ -548,7 +547,6 @@ function openCmdPalette() {
   const modal = document.getElementById("cmdPaletteModal");
   const input = document.getElementById("cmdPaletteInput");
   if (!modal) return;
-  playClickSound();
   modal.classList.add("open");
   document.body.style.overflow = "hidden";
   if (input) {
@@ -630,7 +628,6 @@ function renderCmdPaletteResults(query) {
 
 function executeCmdIndex(index) {
   if (filteredCommands[index]) {
-    playClickSound();
     filteredCommands[index].action();
   }
 }
@@ -856,6 +853,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (terminalInput) {
     terminalInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
+        playSwitchSound();
         runCommand();
       }
     });
@@ -904,6 +902,7 @@ document.addEventListener("DOMContentLoaded", function () {
       } else if (e.key === "Enter") {
         e.preventDefault();
         if (filteredCommands.length > 0) {
+          playSwitchSound();
           executeCmdIndex(selectedCmdIndex);
         }
       }
@@ -914,6 +913,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
+      playSwitchSound();
       const modal = document.getElementById("cmdPaletteModal");
       if (modal && modal.classList.contains("open")) {
         closeCmdPalette();
@@ -960,6 +960,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
   mobileLinks.forEach((link) => {
     link.addEventListener("click", closeMenu);
+  });
+
+  // Play theme-toggle switch sound on all buttons, toggles, and navbar/action links
+  document.addEventListener("click", function (e) {
+    if (!soundEnabled) return;
+    const interactive = e.target.closest(
+      "button, a.nav-link, a.mobile-link, a.logo, a.btn, a.project-btn, a.overlay-btn, a.hero-social-link, a.contact-card, a.github-handle, a.modal-download-btn, a.floating-whatsapp, .footer-links a, .social-icons a, .cmd-item"
+    );
+    if (!interactive) return;
+    if (
+      interactive.id === "soundToggle" ||
+      interactive.id === "mobileSoundLink" ||
+      interactive.id === "themeToggle"
+    ) {
+      return;
+    }
+    playSwitchSound();
+  });
+
+  // Smooth scrolling for all internal hash anchor links
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", function (e) {
+      const targetId = this.getAttribute("href");
+      if (!targetId || targetId === "#") return;
+      const targetEl = document.querySelector(targetId);
+      if (targetEl) {
+        e.preventDefault();
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
   });
 
   // ScrollSpy
@@ -1095,6 +1125,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Scroll Reveal Observer
   const revealElements = document.querySelectorAll(".reveal");
+  function checkVisibleReveals() {
+    const triggerBottom = window.innerHeight * 0.94;
+    revealElements.forEach((el) => {
+      if (!el.classList.contains("active")) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < triggerBottom && rect.bottom > 0) {
+          el.classList.add("active");
+        }
+      }
+    });
+  }
+
   if (revealElements.length > 0 && "IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver(
       (entries, observer) => {
@@ -1106,13 +1148,18 @@ document.addEventListener("DOMContentLoaded", function () {
         });
       },
       {
-        threshold: 0.12,
+        threshold: 0.05,
+        rootMargin: "0px 0px -30px 0px",
       }
     );
 
     revealElements.forEach((element) => {
       revealObserver.observe(element);
     });
+    window.addEventListener("scroll", checkVisibleReveals, { passive: true });
+    checkVisibleReveals();
+  } else {
+    revealElements.forEach((element) => element.classList.add("active"));
   }
 
   // Contact Form Validation & Submission
@@ -1273,8 +1320,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Preloader Functionality
-window.addEventListener("load", function () {
+// Preloader Functionality (runs reliably on every reload, including cached loads)
+let preloaderStarted = false;
+function startPreloaderAnimation() {
+  if (preloaderStarted) return;
+  preloaderStarted = true;
+
   const preloader = document.getElementById("preloader");
   const percentSpan = document.getElementById("percent");
 
@@ -1299,7 +1350,7 @@ window.addEventListener("load", function () {
           setTimeout(function () {
             preloader.style.display = "none";
           }, 500);
-        }, 300);
+        }, 250);
       }
     }, 15);
   } else if (preloader) {
@@ -1308,7 +1359,16 @@ window.addEventListener("load", function () {
       preloader.style.display = "none";
     }, 500);
   }
-});
+}
+
+if (document.readyState === "complete") {
+  startPreloaderAnimation();
+} else {
+  window.addEventListener("load", startPreloaderAnimation);
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(startPreloaderAnimation, 400);
+  });
+}
 
 // Particles.js Initialization
 if (typeof particlesJS !== "undefined") {

@@ -66,14 +66,14 @@ body.light-mode {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--bg-dark);
   color: var(--text-white);
   padding-top: 80px;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.4s ease, color 0.4s ease;
   min-height: 100vh;
 }
@@ -3083,7 +3083,7 @@ body.light-mode .toast {
     padding-top: 70px;
   }
   html, body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Typography Scaling */
