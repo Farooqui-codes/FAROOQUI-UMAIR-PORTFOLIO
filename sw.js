@@ -1,5 +1,5 @@
 // Service Worker for Umair Farooqui Portfolio (PWA)
-const CACHE_NAME = "umair-portfolio-v4";
+const CACHE_NAME = "umair-portfolio-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -54,6 +54,27 @@ self.addEventListener("fetch", (event) => {
 
   // Don't cache API requests or chrome-extension schemes
   if (url.origin.includes("api.github.com") || url.origin.includes("api.web3forms.com") || !event.request.url.startsWith("http")) {
+    return;
+  }
+
+  // Network-first for HTML, CSS, and JS so updates deploy immediately on reload
+  const isCoreAsset =
+    event.request.destination === "document" ||
+    event.request.destination === "style" ||
+    event.request.destination === "script";
+
+  if (isCoreAsset) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === "basic") {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
     return;
   }
 

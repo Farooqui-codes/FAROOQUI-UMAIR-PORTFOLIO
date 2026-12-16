@@ -10,9 +10,9 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// 0.1 WEB AUDIO API SYNTHESIZER (ZERO 404s, MUTED BY DEFAULT)
+// 0.1 WEB AUDIO API SYNTHESIZER (ZERO 404s, ENABLED BY DEFAULT)
 let audioCtx = null;
-let soundEnabled = localStorage.getItem("portfolio_sound") === "true";
+let soundEnabled = localStorage.getItem("portfolio_sound") !== "false";
 
 function getAudioContext() {
   if (!audioCtx) {
@@ -29,10 +29,9 @@ function withAudioContext(fn) {
     const ctx = getAudioContext();
     if (!ctx) return;
     if (ctx.state === "suspended") {
-      ctx.resume().then(() => fn(ctx)).catch(() => {});
-    } else {
-      fn(ctx);
+      ctx.resume().catch(() => {});
     }
+    fn(ctx);
   } catch (e) {}
 }
 
@@ -106,12 +105,12 @@ function playSwitchSound() {
     osc.type = "triangle";
     osc.frequency.setValueAtTime(320, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(640, ctx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.09);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.09);
+    osc.stop(ctx.currentTime + 0.095);
   });
 }
 
