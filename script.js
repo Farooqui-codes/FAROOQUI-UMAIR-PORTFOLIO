@@ -10,29 +10,19 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// 0.1 WEB AUDIO API SYNTHESIZER (ZERO 404s, ENABLED BY DEFAULT)
+// 0.1 WEB AUDIO API SYNTHESIZER (ZERO 404s, MUTED BY DEFAULT)
 let audioCtx = null;
-let soundEnabled = localStorage.getItem("portfolio_sound") !== "false";
+let soundEnabled = localStorage.getItem("portfolio_sound") === "true";
 
 function getAudioContext() {
   if (!audioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) audioCtx = new AudioContextClass();
   }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
   return audioCtx;
-}
-
-/** Run an audio synthesis callback once the AudioContext is active. */
-function withAudioContext(fn) {
-  if (!soundEnabled) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
-    }
-    fn(ctx);
-  } catch (e) {}
 }
 
 function toggleSound() {
@@ -40,7 +30,7 @@ function toggleSound() {
   localStorage.setItem("portfolio_sound", soundEnabled ? "true" : "false");
   updateSoundIcons();
   if (soundEnabled) {
-    playSwitchSound();
+    playSuccessSound();
     showToast("Sound effects enabled 🔊");
   } else {
     showToast("Sound effects muted 🔇");
@@ -65,7 +55,10 @@ function updateSoundIcons() {
 }
 
 function playClickSound() {
-  withAudioContext((ctx) => {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
@@ -77,11 +70,14 @@ function playClickSound() {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.045);
-  });
+  } catch (e) {}
 }
 
 function playSuccessSound() {
-  withAudioContext((ctx) => {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
     [523.25, 659.25, 783.99].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -95,27 +91,33 @@ function playSuccessSound() {
       osc.start(now + i * 0.06);
       osc.stop(now + i * 0.06 + 0.19);
     });
-  });
+  } catch (e) {}
 }
 
 function playSwitchSound() {
-  withAudioContext((ctx) => {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(320, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(640, ctx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.14, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.08);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.095);
-  });
+    osc.stop(ctx.currentTime + 0.09);
+  } catch (e) {}
 }
 
 function playTerminalBeep() {
-  withAudioContext((ctx) => {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "square";
@@ -126,7 +128,7 @@ function playTerminalBeep() {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.055);
-  });
+  } catch (e) {}
 }
 
 // 1. THEME TOGGLE FUNCTION
@@ -546,6 +548,7 @@ function openCmdPalette() {
   const modal = document.getElementById("cmdPaletteModal");
   const input = document.getElementById("cmdPaletteInput");
   if (!modal) return;
+  playClickSound();
   modal.classList.add("open");
   document.body.style.overflow = "hidden";
   if (input) {
@@ -627,6 +630,7 @@ function renderCmdPaletteResults(query) {
 
 function executeCmdIndex(index) {
   if (filteredCommands[index]) {
+    playClickSound();
     filteredCommands[index].action();
   }
 }
@@ -852,7 +856,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (terminalInput) {
     terminalInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
-        playSwitchSound();
         runCommand();
       }
     });
@@ -901,7 +904,6 @@ document.addEventListener("DOMContentLoaded", function () {
       } else if (e.key === "Enter") {
         e.preventDefault();
         if (filteredCommands.length > 0) {
-          playSwitchSound();
           executeCmdIndex(selectedCmdIndex);
         }
       }
@@ -912,7 +914,6 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
-      playSwitchSound();
       const modal = document.getElementById("cmdPaletteModal");
       if (modal && modal.classList.contains("open")) {
         closeCmdPalette();
@@ -959,23 +960,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   mobileLinks.forEach((link) => {
     link.addEventListener("click", closeMenu);
-  });
-
-  // Play theme-toggle switch sound on all buttons, toggles, and navbar/action links
-  document.addEventListener("click", function (e) {
-    if (!soundEnabled) return;
-    const interactive = e.target.closest(
-      "button, a.nav-link, a.mobile-link, a.logo, a.btn, a.project-btn, a.overlay-btn, a.hero-social-link, a.contact-card, a.github-handle, a.modal-download-btn, a.floating-whatsapp, .footer-links a, .social-icons a, .cmd-item"
-    );
-    if (!interactive) return;
-    if (
-      interactive.id === "soundToggle" ||
-      interactive.id === "mobileSoundLink" ||
-      interactive.id === "themeToggle"
-    ) {
-      return;
-    }
-    playSwitchSound();
   });
 
   // Smooth scrolling for all internal hash anchor links

@@ -1,5 +1,5 @@
 // Service Worker for Umair Farooqui Portfolio (PWA)
-const CACHE_NAME = "umair-portfolio-v5";
+const CACHE_NAME = "umair-portfolio-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
