@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://farooqui-dev.fmdumair07.workers.dev/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -25,6 +25,10 @@
     <image:image>
       <image:loc>https://farooqui-dev.fmdumair07.workers.dev/pro-1.png</image:loc>
       <image:title>Royal Wedding - Interactive Digital Invitation</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farooqui-dev.fmdumair07.workers.dev/apnascore.jpg</image:loc>
+      <image:title>ApnaScore - Live &amp; Offline Cricket Scorer</image:title>
     </image:image>
     <image:image>
       <image:loc>https://farooqui-dev.fmdumair07.workers.dev/pro-3.png</image:loc>

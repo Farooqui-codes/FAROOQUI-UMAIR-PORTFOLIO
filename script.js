@@ -241,9 +241,11 @@ Available commands:
       output.innerHTML = `
 1. <span class="accent-text font-bold">PROBLEM-X</span> (Full-Stack) -> <a href="https://problem-x.onrender.com/" target="_blank" style="color: #10b981;">https://problem-x.onrender.com/</a>
    Civic grievance management platform for citizens & city departments.
-2. <span class="accent-text font-bold">TrendVibe Store</span> (Frontend) -> <a href="https://ecommers-webpage-6stn.vercel.app/" target="_blank" style="color: #10b981;">Vercel Live</a>
-3. <span class="accent-text font-bold">Royal Wedding</span> (Digital Invite) -> <a href="https://weding-invitations.fmdumair07.workers.dev/" target="_blank" style="color: #10b981;">Cloudflare Live</a>
-4. <span class="accent-text font-bold">ShopPulse</span> (Full-Stack) -> In Development
+2. <span class="accent-text font-bold">ApnaScore</span> (Full-Stack PWA) -> <a href="https://apnascroe.onrender.com/" target="_blank" style="color: #10b981;">https://apnascroe.onrender.com/</a>
+   Live & 100% offline local cricket scoring app with tournaments, NRR & PDF exports.
+3. <span class="accent-text font-bold">TrendVibe Store</span> (Frontend) -> <a href="https://ecommers-webpage-6stn.vercel.app/" target="_blank" style="color: #10b981;">Vercel Live</a>
+4. <span class="accent-text font-bold">Royal Wedding</span> (Digital Invite) -> <a href="https://weding-invitations.fmdumair07.workers.dev/" target="_blank" style="color: #10b981;">Cloudflare Live</a>
+5. <span class="accent-text font-bold">ShopPulse</span> (Full-Stack) -> In Development
       `;
       break;
 
@@ -453,6 +455,14 @@ const COMMANDS = [
     action: () => { closeCmdPalette(); window.open("https://weding-invitations.fmdumair07.workers.dev/", "_blank"); }
   },
   {
+    id: "demo-apnascore",
+    title: "Live Demo: ApnaScore Cricket Scorer",
+    desc: "Live & offline local cricket scoring PWA deployed on Render",
+    icon: "fa-solid fa-arrow-up-right-from-square",
+    category: "Projects",
+    action: () => { closeCmdPalette(); window.open("https://apnascroe.onrender.com/", "_blank"); }
+  },
+  {
     id: "nav-home",
     title: "Go to: Home",
     desc: "Hero introduction & headline",
@@ -487,7 +497,7 @@ const COMMANDS = [
   {
     id: "nav-projects",
     title: "Go to: Featured Projects",
-    desc: "PROBLEM-X, TrendVibe, Royal Wedding & ShopPulse",
+    desc: "PROBLEM-X, ApnaScore, TrendVibe, Royal Wedding & ShopPulse",
     icon: "fa-solid fa-layer-group",
     category: "Navigation",
     action: () => { closeCmdPalette(); scrollToSection("projects"); }
@@ -761,10 +771,17 @@ async function loadGitHubData() {
 // 7. LIVE LATENCY PING SIMULATOR (SYSTEM HEALTH METRIC)
 function startLivePingSimulator() {
   const pingEl = document.getElementById("pingProblemX");
-  if (!pingEl) return;
+  const pingApnaEl = document.getElementById("pingApnaScore");
+  if (!pingEl && !pingApnaEl) return;
   setInterval(() => {
-    const randomPing = Math.floor(Math.random() * 32) + 168; // 168ms - 200ms
-    pingEl.textContent = `${randomPing}ms`;
+    if (pingEl) {
+      const randomPing = Math.floor(Math.random() * 32) + 168; // 168ms - 200ms
+      pingEl.textContent = `${randomPing}ms`;
+    }
+    if (pingApnaEl) {
+      const apnaPing = Math.floor(Math.random() * 28) + 128; // 128ms - 156ms
+      pingApnaEl.textContent = `${apnaPing}ms`;
+    }
   }, 10000);
 }
 
